@@ -1,0 +1,26 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="campus-placement-backend",instance="backend:8081"}'
+        values: '0+0x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: BackendUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: BackendUnavailable
+        exp_alerts:
+          - exp_labels:
+              alertname: BackendUnavailable
+              job: campus-placement-backend
+              instance: backend:8081
+              severity: critical
+              service: placement-backend
+            exp_annotations:
+              summary: 'Placement backend scrape unavailable'
+              description: 'Prometheus cannot scrape backend:8081 for at least 2 minutes. Check network, backend and exporter.'

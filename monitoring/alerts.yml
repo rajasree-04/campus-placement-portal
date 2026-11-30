@@ -1,0 +1,50 @@
+# Lesson 25: introductory alert policies; tune based on measured baseline and real SLOs.
+groups:
+  - name: campus-placement-availability
+    rules:
+      - alert: BackendUnavailable
+        expr: up{job="campus-placement-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: placement-backend
+        annotations:
+          summary: 'Placement backend scrape unavailable'
+          description: 'Prometheus cannot scrape {{ $labels.instance }} for at least 2 minutes. Check network, backend and exporter.'
+
+      - alert: ElevatedServerErrorRatio
+        expr: |
+          (sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+           / clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 0.001) > 0.05)
+          and (sum(increase(http_server_requests_seconds_count[5m])) >= 30)
+        for: 5m
+        labels:
+          severity: warning
+          service: placement-backend
+        annotations:
+          summary: 'Backend HTTP 5xx ratio above 5%'
+          description: 'Five-minute HTTP 5xx ratio exceeds 5% with at least 30 requests. Investigate routes and server logs.'
+
+      - alert: HighP95Latency
+        expr: |
+          (histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m]))) > 1)
+          and (sum(increase(http_server_requests_seconds_count[5m])) >= 30)
+        for: 10m
+        labels:
+          severity: warning
+          service: placement-backend
+        annotations:
+          summary: 'Backend p95 HTTP latency above one second'
+          description: 'Estimated five-minute p95 latency is above one second with sufficient requests. Inspect database and JVM metrics.'
+
+      - alert: HighJvmHeapPressure
+        expr: |
+          sum(jvm_memory_used_bytes{area="heap"})
+          / clamp_min(sum(jvm_memory_max_bytes{area="heap"}), 1) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+          service: placement-backend
+        annotations:
+          summary: 'Backend JVM heap pressure above 85%'
+          description: 'Heap usage remains high relative to configured JVM heap maximum. Inspect GC and workload.'

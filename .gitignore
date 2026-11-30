@@ -1,0 +1,29 @@
+# Java
+backend/target/
+*.class
+# Frontend
+frontend/node_modules/
+frontend/dist/
+# IDE
+.idea/
+.vscode/
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Private uploaded documents
+**/private-resumes/
+private-resumes/
+
+# Playwright browser-test output
+frontend/test-results/
+frontend/playwright-report/
+
+# Generated k6 performance measurements
+performance/results/
+
+#backend
+backend/logs/
+*.jsonl
+*.log

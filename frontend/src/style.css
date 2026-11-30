@@ -1,0 +1,118 @@
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#eaf0ff;background:#0c1424;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button{font:inherit}.page{max-width:1100px;margin:0 auto;padding:22px 24px 64px}
+.header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #28374e;padding-bottom:22px;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:750}.brand-mark{display:grid;place-items:center;width:37px;height:37px;background:#386beb;border-radius:10px;color:white;font-size:13px}.version{color:#9caac1;font-size:12px}
+.hero{padding:62px 0 48px}.eyebrow{letter-spacing:.17em;color:#8db0ff;font-size:12px;font-weight:750}.hero h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.045em;margin:12px 0}.hero p:not(.eyebrow){color:#aebcd1;line-height:1.6;max-width:600px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.section-heading h2{font-size:23px;margin:0 0 5px}.section-heading p{color:#98a9c2;margin:0;font-size:14px}.refresh-button{border:1px solid #3a5278;background:#192943;color:#ecf3ff;padding:11px 16px;border-radius:10px;cursor:pointer}.refresh-button:hover:not(:disabled){background:#253b5b}.refresh-button:disabled{opacity:.5;cursor:not-allowed}
+.job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.job-card{background:#152138;border:1px solid #2c3f5d;border-radius:18px;padding:24px;min-width:0}.job-card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.company-name{color:#8cb0ff;font-size:13px;font-weight:650;margin:0 0 8px}.job-card h3{font-size:21px;letter-spacing:-.02em;margin:0}.status{border-radius:999px;padding:5px 10px;font-size:11px;letter-spacing:.04em;font-weight:800;flex-shrink:0}.status.open{background:#123d35;color:#8ceac0}.status.closed{background:#493034;color:#ffb8b8}
+.job-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:26px 0 18px}.job-details div{min-width:0}.job-details dt{font-size:12px;color:#98a8c2;margin-bottom:6px}.job-details dd{margin:0;font-size:14px;font-weight:700;overflow-wrap:anywhere}.card-note{border-top:1px solid #2b3e5c;padding-top:15px;margin:0;font-size:12px;line-height:1.5;color:#92a5bf}.message{padding:32px;border:1px solid #2c3f5d;border-radius:18px;background:#152138;color:#c5d1e2;display:flex;flex-direction:column;gap:8px}.message.error{border-color:#8c4b55;color:#ffd4d4}footer{color:#8495ae;font-size:12px;margin-top:34px}
+@media(max-width:720px){.job-grid{grid-template-columns:1fr}.hero{padding:40px 0 32px}.job-details{grid-template-columns:repeat(3,minmax(0,1fr))}.page{padding:18px 16px 40px}}@media(max-width:420px){.job-details{grid-template-columns:1fr 1fr}.section-heading{align-items:flex-start;flex-direction:column}}
+
+/* Lesson 6: authentication form */
+.auth-panel { margin: 22px 0 32px; background: #152138; border: 1px solid #2c3f5d; border-radius: 18px; padding: 24px; }
+.auth-panel h2 { margin: 0 0 15px; }
+.auth-switch { display: flex; gap: 8px; margin-bottom: 14px; }
+.auth-switch button, .auth-panel button[type="submit"], .auth-panel button[type="button"] { background: #29496d; border: 1px solid #56779f; border-radius: 9px; padding: 10px 14px; color: #fff; cursor: pointer; }
+.auth-form { display: grid; gap: 12px; max-width: 460px; }
+.auth-form label { display: grid; gap: 6px; color: #d2e0f2; }
+.auth-form input { width: 100%; padding: 11px; background: #0c1424; border: 1px solid #56779f; border-radius: 8px; color: white; }
+.auth-message { color: #aaddff; }
+.auth-note { color: #9daec5; font-size: .85rem; margin-bottom: 0; }
+
+/* Lesson 7: academic profile form */
+.profile-panel { margin-top: 22px; padding: 20px; border: 1px solid #3b5274; border-radius: 14px; background: #111c30; }
+.profile-panel h3 { margin: 0 0 18px; }
+.profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.profile-form label { display: grid; gap: 7px; color: #d2e0f2; }
+.profile-form input { min-width: 0; width: 100%; padding: 11px; background: #0c1424; border: 1px solid #56779f; border-radius: 8px; color: white; }
+.profile-form button { grid-column: 1 / -1; justify-self: start; border: 1px solid #56779f; border-radius: 9px; padding: 10px 18px; color: white; background: #29496d; cursor: pointer; }
+.profile-form button:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 600px) { .profile-form { grid-template-columns: 1fr; } }
+
+.resume-panel { margin-top: 24px; padding: 18px; border: 1px solid #37465f; border-radius: 14px; }
+.resume-panel form { display: grid; gap: 12px; }
+.resume-panel input[type="file"] { display: block; margin: 9px 0; max-width: 100%; }
+.resume-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+
+/* Lesson 9: recruiter job management */
+.recruiter-panel{margin-top:22px;padding:20px;background:#111c30;border:1px solid #3b5274;border-radius:14px}
+.recruiter-panel p{color:#b7c8df}
+.recruiter-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.recruiter-form label{display:grid;gap:6px;color:#d2e0f2}
+.recruiter-form input,.recruiter-form select,.recruiter-form textarea{background:#0c1424;border:1px solid #56779f;border-radius:8px;color:white;padding:11px;width:100%;min-width:0;font:inherit}
+.recruiter-form .full{grid-column:1/-1}.recruiter-actions{display:flex;gap:10px}
+.recruiter-panel button{border:1px solid #56779f;border-radius:9px;background:#29496d;color:white;padding:10px 14px;cursor:pointer}
+.recruiter-panel button:disabled{opacity:.55}
+.recruiter-jobs{list-style:none;padding:0}.recruiter-jobs li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #3b5274;padding:12px 0}
+.recruiter-error{color:#ffb8b8!important}
+@media(max-width:600px){.recruiter-form{grid-template-columns:1fr}}
+
+/* Lesson 11: placement officer overview */
+.officer-dashboard { margin-top: 24px; padding: 18px; border: 1px solid #354762; border-radius: 14px; }
+.officer-metrics { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px; margin:18px 0; }
+.officer-metric, .officer-status { background:#192942; border:1px solid #334864; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:7px; }
+.officer-metric span,.officer-status span { font-size:13px; color:#bbcae0; }
+.officer-metric strong,.officer-status strong { font-size:24px; color:#fff; }
+.officer-statuses { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+
+.officer-management{margin-top:32px;padding:24px;border:1px solid #30445f;border-radius:16px}.management-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.management-grid form{align-self:start}.officer-management li{margin:10px 0}.officer-management li button{margin-left:8px}
+
+
+/* Lesson 31: responsive design and accessible interaction system. */
+:root { color-scheme: dark; --focus-ring:#a4c8ff; --surface:#152138; --line:#354b6b; --muted:#c0cce0; }
+html { scroll-behavior:smooth; }
+body { min-width: 280px; line-height: 1.55; }
+button, input, select, textarea { font: inherit; }
+button { min-height: 42px; transition: background-color .15s ease, border-color .15s ease; }
+button:disabled { cursor:not-allowed; opacity:.65; }
+:where(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+:where(input, select, textarea) { max-width:100%; }
+:where(input, select, textarea)::placeholder { color:#9aadc8; opacity:1; }
+.skip-link { position:absolute; left:16px; top:-90px; background:#eff5ff; color:#10203b; padding:10px 15px; border-radius:9px; z-index:1000; font-weight:800; }
+.skip-link:focus { top:12px; }
+.header { flex-wrap:wrap; }
+.brand { min-width:0; overflow-wrap:anywhere; }
+.hero { padding-bottom:36px; }
+.job-toolbar { display:grid; grid-template-columns:minmax(0, 2fr) minmax(170px, 1fr); gap:14px; margin: 0 0 24px; padding:18px; background:var(--surface); border:1px solid var(--line); border-radius:15px; }
+.job-toolbar label { display:grid; gap:7px; color:#dce8fa; font-weight:650; font-size:14px; }
+.job-toolbar input, .job-toolbar select { background:#0c1424; color:#f4f7ff; padding:12px; border:1px solid #6781a9; border-radius:9px; width:100%; min-width:0; }
+.results-count { color:var(--muted); margin:-10px 0 16px; font-size:14px; }
+.message .refresh-button { align-self:flex-start; margin-top:8px; }
+.auth-switch { flex-wrap:wrap; }
+.auth-switch button[aria-pressed="true"] { background:#3f70ca; border-color:#9ebeff; box-shadow:inset 0 -2px #a7c9ff; }
+.auth-switch button[aria-pressed="false"] { color:#d5e1f3; }
+.auth-panel form { min-width:0; }
+.auth-form input, .auth-form select, .auth-form textarea { width:100%; min-width:0; }
+.auth-panel .password-toggle { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:.9rem; }
+.auth-panel .password-toggle input { width:18px; height:18px; accent-color:#7eaeff; }
+.field-help { margin:-5px 0 0; color:#c0cde0; font-size:.85rem; }
+.auth-error { color:#ffbaba !important; }
+[role="alert"] { overflow-wrap:anywhere; }
+.auth-panel, .profile-panel, .recruiter-panel, .officer-dashboard, .officer-management, .resume-panel { min-width:0; }
+.auth-panel button, .profile-panel button, .recruiter-panel button, .officer-management button, .resume-panel button { min-height:42px; }
+.profile-form label, .recruiter-form label { min-width:0; }
+.management-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); }
+.management-grid form { min-width:0; }
+.officer-management input, .officer-management select, .officer-management textarea, .resume-panel input, .profile-panel select { background:#0c1424; color:#f1f6ff; border:1px solid #6682a8; border-radius:8px; padding:10px; width:100%; }
+.officer-management li, .recruiter-jobs li { overflow-wrap:anywhere; }
+.job-card { height:100%; }
+@media(max-width:720px) {
+  .page { padding:18px 16px 44px; }
+  .hero { padding:36px 0 25px; }
+  .job-toolbar { grid-template-columns:1fr; }
+  .auth-panel, .officer-management { padding:18px; }
+  .section-heading { flex-wrap:wrap; }
+}
+@media(max-width:480px) {
+  .header { align-items:flex-start; }
+  .brand { font-size:.93rem; }
+  .version { width:100%; }
+  .job-card { padding:18px; }
+  .job-card-top { flex-wrap:wrap; }
+  .recruiter-jobs li { flex-wrap:wrap; }
+  .recruiter-form, .profile-form { grid-template-columns:1fr; }
+  .auth-switch button { flex:1 1 auto; }
+  .recruiter-actions { flex-wrap:wrap; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; }
+}

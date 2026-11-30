@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <include resource="org/springframework/boot/logging/logback/defaults.xml" />
+  <include resource="org/springframework/boot/logging/logback/console-appender.xml" />
+
+  <!-- Dedicated minimal request records only. NOT a dump of all application logs. -->
+  <appender name="SAFE_REQUEST_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${SAFE_REQUEST_LOG_FILE:-./logs/request-events.jsonl}</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${SAFE_REQUEST_LOG_FILE:-./logs/request-events.jsonl}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+      <maxFileSize>10MB</maxFileSize>
+      <maxHistory>7</maxHistory>
+      <totalSizeCap>200MB</totalSizeCap>
+    </rollingPolicy>
+    <encoder>
+      <!-- requestId is server-generated; message comprises only allowlisted method and numeric values -->
+      <pattern>{"timestamp":"%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX}","level":"INFO","event":"request_completed","request_id":"%X{requestId}","message":"%msg"}%n</pattern>
+    </encoder>
+  </appender>
+
+  <logger name="com.placement.portal.observability.RequestCorrelationFilter" level="INFO" additivity="true">
+    <appender-ref ref="SAFE_REQUEST_FILE" />
+  </logger>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE" />
+  </root>
+</configuration>

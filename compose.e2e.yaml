@@ -1,0 +1,7 @@
+# ONLY for disposable browser tests. Do not apply to an existing persistent DB.
+services:
+  backend:
+    environment:
+      BOOTSTRAP_OFFICER_EMAIL: ${E2E_OFFICER_EMAIL:?Set only for disposable tests}
+      BOOTSTRAP_OFFICER_PASSWORD: ${E2E_OFFICER_PASSWORD:?Set only for disposable tests}
+      BOOTSTRAP_OFFICER_NAME: Browser Test Officer

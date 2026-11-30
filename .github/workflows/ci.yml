@@ -1,0 +1,233 @@
+name: Campus Placement Portal CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+# Workflow only needs to read repository contents.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Java and MySQL tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17 and Maven cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Verify Docker engine for Testcontainers
+        run: docker info
+
+      - name: Run backend tests (unit, MockMvc, MySQL Testcontainers, Flyway)
+        working-directory: backend
+        env:
+          # Test-only value; never use as a real signing key.
+          JWT_SECRET_BASE64: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          # Do not enable one-time development account bootstrap in CI.
+          BOOTSTRAP_RECRUITER_EMAIL: ''
+          BOOTSTRAP_OFFICER_EMAIL: ''
+        run: mvn --batch-mode --no-transfer-progress verify
+
+  frontend-build:
+    name: React tests and production build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      # No package-lock.json in the Lesson 17 project yet.
+      # Once a lockfile is committed, replace `npm install` with `npm ci`.
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Test React components
+        working-directory: frontend
+        run: npm test
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+  docker-compose-smoke:
+    name: Docker images and Compose smoke test
+    # Do not package an untested revision. These are independent verification gates.
+    needs: [backend-tests, frontend-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Verify Docker and Compose
+        run: |
+          docker info
+          docker compose version
+
+      - name: Build images, start stack, smoke test, and clean up
+        # Script creates ephemeral test-only secrets. No repository secrets required.
+        # It refuses to run unless GITHUB_ACTIONS=true.
+        run: bash scripts/ci-smoke.sh
+
+  browser-e2e:
+    name: Real browser / full-stack checks
+    needs: [backend-tests, frontend-build, docker-compose-smoke]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install --no-audit --no-fund
+      - name: Install Playwright Chromium and Linux dependencies
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Verify real browser user journeys against ephemeral MySQL
+        run: bash scripts/e2e-ci.sh
+      - name: Upload failed browser traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-e2e-debug-${{ github.run_id }}
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  publish-ghcr:
+    name: Publish versioned images to GHCR
+    # Only a version tag push can publish. PRs and ordinary branch pushes cannot.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [backend-tests, frontend-build, docker-compose-smoke, browser-e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out tagged revision and full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Validate release version and trusted main ancestry
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a release tag like v1.0.0, got: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          git fetch origin main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main || {
+            echo 'Release tag must reference a commit in the main branch history.' >&2
+            exit 1
+          }
+          # GHCR repository names must be lowercase.
+          repo_lower="${GITHUB_REPOSITORY,,}"
+          {
+            echo "BACKEND_IMAGE=ghcr.io/${repo_lower}-backend"
+            echo "FRONTEND_IMAGE=ghcr.io/${repo_lower}-frontend"
+            echo "RELEASE_VERSION=${GITHUB_REF_NAME}"
+            echo "SHA_TAG=sha-${GITHUB_SHA:0:12}"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Sign in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish backend image
+        id: backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:${{ env.RELEASE_VERSION }}
+            ${{ env.BACKEND_IMAGE }}:${{ env.SHA_TAG }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ env.RELEASE_VERSION }}
+
+      - name: Build and publish frontend image
+        id: frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.FRONTEND_IMAGE }}:${{ env.RELEASE_VERSION }}
+            ${{ env.FRONTEND_IMAGE }}:${{ env.SHA_TAG }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ env.RELEASE_VERSION }}
+
+      - name: Verify published image manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx imagetools inspect "${BACKEND_IMAGE}:${RELEASE_VERSION}"
+          docker buildx imagetools inspect "${FRONTEND_IMAGE}:${RELEASE_VERSION}"
+
+      - name: Record immutable image digests in job summary
+        shell: bash
+        env:
+          BACKEND_DIGEST: ${{ steps.backend.outputs.digest }}
+          FRONTEND_DIGEST: ${{ steps.frontend.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$BACKEND_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "$FRONTEND_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          {
+            echo '## Published container images'
+            echo
+            echo 'The version tags are convenient release labels; the digest references are immutable.'
+            echo
+            echo "- Backend: \`${BACKEND_IMAGE}:${RELEASE_VERSION}\`"
+            echo "- Backend immutable: \`${BACKEND_IMAGE}@${BACKEND_DIGEST}\`"
+            echo "- Frontend: \`${FRONTEND_IMAGE}:${RELEASE_VERSION}\`"
+            echo "- Frontend immutable: \`${FRONTEND_IMAGE}@${FRONTEND_DIGEST}\`"
+            echo
+            echo 'Images are published to GHCR, **not deployed** to any hosting environment.'
+          } >> "$GITHUB_STEP_SUMMARY"

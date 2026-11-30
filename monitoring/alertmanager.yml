@@ -1,0 +1,12 @@
+# Demonstration: alerts are grouped and visible in Alertmanager UI only.
+# No external email, Slack, webhook, or other receiver is enabled.
+global:
+  resolve_timeout: 5m
+route:
+  receiver: local-only
+  group_by: ['alertname', 'service']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+receivers:
+  - name: local-only

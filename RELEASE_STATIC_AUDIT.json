@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "name": "Required release files",
+      "status": "PASS",
+      "detail": "All expected files present"
+    },
+    {
+      "name": "Frontend scripts",
+      "status": "PASS",
+      "detail": "Configured: build, dev, preview, test, test:e2e, test:e2e:ui, test:watch"
+    },
+    {
+      "name": "Reproducible frontend dependencies",
+      "status": "WARN",
+      "detail": "No package-lock.json: run npm install in frontend, commit lockfile, replace CI npm install with npm ci"
+    },
+    {
+      "name": "Maven POM XML",
+      "status": "PASS",
+      "detail": "Valid XML"
+    },
+    {
+      "name": "CI verification and publishing jobs",
+      "status": "PASS",
+      "detail": "All 5 jobs defined"
+    },
+    {
+      "name": "Publish gated by browser tests",
+      "status": "PASS",
+      "detail": "Publish job depends on browser-e2e"
+    },
+    {
+      "name": "Publish restricted to tags",
+      "status": "PASS",
+      "detail": "Publishing condition requires a version tag"
+    },
+    {
+      "name": "Production image digests",
+      "status": "PASS",
+      "detail": "Digest-pinned application images configured"
+    },
+    {
+      "name": "Production backend not host-published",
+      "status": "PASS",
+      "detail": "Backend port is not published in production template"
+    },
+    {
+      "name": "No local MySQL in production template",
+      "status": "PASS",
+      "detail": "Production requires external managed database"
+    },
+    {
+      "name": "Local secrets excluded from Git",
+      "status": "PASS",
+      "detail": "Environment files excluded (except intentionally tracked examples)"
+    },
+    {
+      "name": "No local credential files in release package",
+      "status": "PASS",
+      "detail": "No real .env files present"
+    },
+    {
+      "name": "Automated test source present",
+      "status": "PASS",
+      "detail": "17 Java, 3 React test files, 2 browser spec files"
+    },
+    {
+      "name": "Actual runtime results",
+      "status": "WARN",
+      "detail": "Not verified by this static audit: Maven, Vitest, Playwright, Docker, k6, deployment, backups, TLS"
+    },
+    {
+      "name": "Security/reliability signoff",
+      "status": "WARN",
+      "detail": "Manual review still required: rate limits, token revocation, PDF malware scanning, managed database TLS and restore drill"
+    }
+  ],
+  "counts": {
+    "pass": 12,
+    "warn": 3,
+    "fail": 0
+  },
+  "message": "Static checks only; a PASS is not evidence of a successful runtime test."
+}
