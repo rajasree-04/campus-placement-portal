@@ -1,158 +1,248 @@
-# New to this project? Start here
+# Campus Placement Portal
 
-**You do not need to follow 34 lessons.** Read [START_HERE.md](START_HERE.md) for all installations, Docker setup, demo accounts, user walkthrough, tests, file map, troubleshooting and next work. For the short list see [QUICK_START_CHECKLIST.md](QUICK_START_CHECKLIST.md).
+**A full-stack campus recruitment management system** connecting placement officers, recruiters, and students in a single platform—from company registration and job posting to student applications and interview scheduling.
 
----
+**Built with:** React, Vite, Java 17, Spring Boot 3, Spring Security, JWT, MySQL 8.4, Flyway, Docker Compose.
 
-# Campus Placement Portal (P1)
+> **Project status:** Developed and tested locally for a portfolio/academic demonstration. This repository is **not a publicly deployed production service** and should be used with synthetic test data only. Local test results should be verified by running the commands below.
 
-A placement-management application for students, recruiters and placement officers.
+[Campus Placement Portal homepage](screenshots/homepage.png)
+[Campus Placement Portal homepage](screenshots/register-login.png)
 
-## Lesson 34 — final presentation and handover
+## Overview
 
-- [Editable 10-slide project presentation](project-docs/presentation/Campus_Placement_Portal_Final_Presentation.pptx)
-- [Final handover](project-docs/FINAL_HANDOVER.md)
-- [Live demo runbook](project-docs/presentation/LIVE_DEMO_SCRIPT.md)
-- [Presenter notes](project-docs/presentation/SLIDE_SPEAKER_NOTES.md)
-- [Evidence checklist](project-docs/presentation/EVIDENCE_CHECKLIST.md)
-- [Interview and viva questions](project-docs/presentation/FINAL_INTERVIEW_QA.md)
+College placement activities involve multiple stakeholders who need consistent, up-to-date information about companies, recruitment drives, job openings, candidate eligibility, applications, and interviews. Campus Placement Portal brings these workflows together behind role-specific views and a shared backend.
 
-**Status: implementation candidate, not production verified.** Do not present unrun tests, unmeasured performance or unverified deployment as confirmed results.
+### Key features
 
-## Project status — Lesson 32 release-readiness audit
+| Placement Officer | Recruiter | Student |
+|---|---|---|
+| Manage companies and provision recruiter accounts | Post and manage company job openings | Register and sign in |
+| Schedule placement drives and link jobs | Review applications and shortlist candidates | Maintain academic profile |
+| View placement dashboard | Schedule interview rounds and record allowed outcomes | Upload, download, and delete a private PDF resume |
+| | | Check eligibility, apply once per job, track applications and interviews |
 
-The repository now includes a full-stack placement portal with student, recruiter and placement officer roles, JWT authorization, academic profiles, resume upload, jobs, applications, drives, interview rounds, Flyway-managed MySQL, and React UI. It also includes Java/React/browser tests, Docker Compose, GitHub Actions CI/optional GHCR publishing, and optional Prometheus/Grafana alerting and log aggregation.
+### Application screenshots
 
-**Source code implemented does not mean successfully verified.** This release candidate is **NOT YET VERIFIED FOR PRODUCTION USE WITH REAL STUDENT DATA**. For actual evidence and outstanding requirements, see:
+Upload screenshots to a `screenshots/` folder at the **repository root**, then uncomment the corresponding image lines below. Use fictional data only.
 
-- [Lesson 32: final verification](LESSON_32.md)
-- [Release-readiness findings](RELEASE_READINESS.md)
-- [Release verification matrix](RELEASE_VERIFICATION_MATRIX.md)
-- [Static source audit report](RELEASE_STATIC_AUDIT.json)
+**Placement Officer — Dashboard and Company Management**
 
-Run `python scripts/release-audit.py` to inspect source/config prerequisites without changing any data. Run `powershell -ExecutionPolicy Bypass -File scripts/verify-release.ps1` on Windows after installing the developer tools and starting Docker Desktop to execute Maven and frontend tests.
+[Placement officer dashboard](screenshots/officer-dashboard.png)
+[Company and recruiter management](screenshots/officer-management.png)
 
-**Known issue before release:** `frontend/package-lock.json` is not yet committed. Generate it with `cd frontend; npm install`, commit it, switch CI to `npm ci` and rerun the checks.
+**Recruiter — Job Posting and Applicant Management**
 
-## Requirements
+[Recruiter job management](screenshots/recruiter-jobs.png)
+[Recruiter applications and shortlisting](screenshots/recruiter-applications.png)
 
-- Java JDK 17 or newer (Java 17 or 21 recommended)
-- Maven 3.6.3+
-- Recent Node.js LTS + npm compatible with Vite 7 (Node 20.19+ or 22.12+)
+**Student — Profile, Resume, and Applications**
 
-## Start the backend (PowerShell)
+[Student academic profile](screenshots/student-profile.png)
+[Student job applications](screenshots/student-applications.png)
+
+**Interview Scheduling**
+
+[Interview scheduling and tracking](screenshots/interviews.png)
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, Vite, JavaScript, CSS |
+| Backend | Java 17, Spring Boot 3, Spring Security, REST APIs |
+| Authentication | JWT, role-based authorization, password hashing |
+| Database | MySQL 8.4, Spring Data JPA, Flyway migrations |
+| Containerization | Docker, Docker Compose, Nginx |
+| Testing | JUnit, Maven, Vitest, React Testing Library, Playwright |
+| CI / Observability | GitHub Actions, optional Prometheus, Grafana, Loki, Alertmanager |
+
+## System architecture
+
+```mermaid
+flowchart TD
+    U[Student / Recruiter / Placement Officer] --> FE[React + Vite frontend]
+    FE --> N[Nginx reverse proxy]
+    N --> API[Spring Boot REST API]
+    API --> SEC[Spring Security + JWT authorization]
+    SEC --> SVC[Business services]
+    SVC --> JPA[Spring Data JPA repositories]
+    JPA --> DB[(MySQL database)]
+    API --> RS[(Private PDF resume storage)]
+    F[Flyway migrations] --> DB
+```
+
+**Simplified request flow:** User action in React → API request → JWT and role checks → controller/service validation → database or resume storage → JSON response → updated interface.
+
+[System architecture](screenshots/system-architecture.png)
+
+## Database design
+
+The application models eight main entities: `users`, `students`, `companies`, `recruiter_profiles`, `placement_drives`, `jobs`, `applications`, and `interview_schedules`.
+
+Key relationships include company → recruiters/jobs, student → applications → jobs, and application → interview rounds. The system prevents duplicate applications for the same student and job. Flyway manages schema migrations.
+
+## Getting started (Windows + Docker Desktop)
+
+### Prerequisites
+
+- Git
+- Docker Desktop running with Linux containers / WSL 2
+- A modern browser
+- VS Code (optional)
+
+Java, Maven, and Node.js are **not necessary** just to run the Docker Compose application.
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/rajasree-04/campus-placement-portal.git
+cd campus-placement-portal
+```
+
+### 2. Configure local environment variables
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Fill in the values required by the example file. In particular, provide **different strong passwords** for `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD`, and a Base64-encoded JWT secret of at least 32 random bytes.
+
+For a Windows PowerShell 5.1-compatible JWT secret:
+
+```powershell
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+[Convert]::ToBase64String($bytes)
+```
+
+Copy the generated value to `JWT_SECRET_BASE64` in your local `.env`. **Never commit or share `.env`.** The `.env.example` file contains placeholders only.
+
+### 3. Start the application
+
+From the project root:
+
+```powershell
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+```
+
+Open **http://localhost:5173**.
+
+Verify the backend and public jobs endpoint:
+
+```powershell
+curl.exe http://localhost:5173/api/health
+curl.exe http://localhost:5173/api/jobs
+```
+
+A fresh database may initially have no jobs. This is normal.
+
+### 4. Set up demo accounts
+
+Website self-registration creates **student** accounts only. For a complete three-role demo, provision a **local-only placement officer** in an isolated database, following the `START_HERE.md` officer-bootstrap instructions. Then:
+
+1. Sign in as the officer and register a company.
+2. Provision a recruiter for that company and create a placement drive.
+3. Sign in as the recruiter and publish an open job.
+4. Register a student, complete the academic profile, and upload a **synthetic** PDF resume.
+5. Check eligibility, submit one application, then switch back to the recruiter to shortlist and schedule an interview.
+6. Sign in as the student to verify the application and interview information.
+
+The backend rejects interview outcomes attempted before the scheduled interview time.
+
+### 5. Stop or restart safely
+
+```powershell
+docker compose stop       # stop existing containers
+docker compose start      # start them again
+docker compose down       # remove containers, retain named volumes
+```
+
+**Do not use `docker compose down -v` if you need to preserve MySQL records or stored resumes.**
+
+## Testing
+
+**Backend** — requires JDK 17, Maven, and Docker Desktop (for integration tests):
 
 ```powershell
 cd backend
-mvn spring-boot:run
+mvn verify
+cd ..
 ```
 
-Open http://localhost:8080/api/health. Expected response:
-
-```json
-{"status":"UP","application":"Campus Placement Portal"}
-```
-
-## Start the frontend (new PowerShell window)
+**Frontend** — requires a compatible Node.js installation (Node 22.12+ recommended):
 
 ```powershell
 cd frontend
-npm install
-npm run dev
+npm ci
+npm test
+npm run build
+cd ..
 ```
 
-Open the local URL printed by Vite. The page should show `Backend connected`.
-
-## Test the backend
+**Playwright browser tests** — require Playwright Chromium and a **disposable test database** because tests create/update data:
 
 ```powershell
-cd backend
-mvn test
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+cd ..
 ```
 
-## Original planned milestones
+Some officer/recruiter end-to-end scenarios require a dedicated test setup and may be skipped in the ordinary local environment. **Do not run data-mutating browser tests against a database you want to retain.** If the sample PDF fixture has been removed from this repository, restore a safe synthetic fixture and update the tests before expecting the resume E2E scenario to pass.
 
-1. Run frontend + backend + unit test
-2. Design MySQL schema and add database migrations
-3. Student/recruiter/admin registration and secure authentication
-4. Student profiles and recruiter job drives
-5. Eligibility checks, applications and shortlisting
-6. Tests, dashboards, Docker, CI/CD and deployment
+**Static release audit:**
 
-## Project design
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -StaticOnly
+```
 
-Frontend (React / Nginx) -> REST API (Spring Boot) -> MySQL (Flyway-managed)
+A static audit checks source/configuration properties; it does not replace runtime tests or security review.
 
-No credentials or personal information should be committed to GitHub.
+## Example APIs
 
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Application health |
+| `GET` | `/api/jobs` | Public job listings |
+| `POST` | `/api/auth/register` | Student registration |
+| `POST` | `/api/auth/login` | Login for supported roles |
+| `GET` | `/api/auth/me` | Current authenticated user |
+| `GET` | `/api/students/me/eligibility/{jobId}` | Student eligibility |
+| `POST` | `/api/students/me/applications` | Submit a job application |
 
-## Lesson 6 authentication
-See [LESSON_6.md](LESSON_6.md) for local configuration, security notes and test instructions.
+Additional routes in the source controllers handle company/recruiter provisioning, placement drives, resumes, job management, applications, and interviews. Protected routes require the appropriate JWT and role.
 
+## Project structure
 
-## Lesson 11
-See [LESSON_10.md](LESSON_10.md) for eligibility and application APIs and testing instructions.
+```text
+campus-placement-portal/
+├── backend/            # Spring Boot application, tests, migrations
+├── frontend/           # React components and frontend/browser tests
+├── database/           # SQL references
+├── monitoring/         # Optional monitoring configuration
+├── performance/        # Optional k6 scripts
+├── scripts/            # Verification and utility scripts
+├── screenshots/        # Screenshots added for this README
+├── compose.yaml        # Local Docker Compose stack
+├── .env.example        # Safe environment variable template
+├── START_HERE.md       # Detailed setup and troubleshooting handbook
+└── README.md
+```
 
+## Security and limitations
 
-See [Lesson 11](LESSON_11.md) for officer dashboard setup and metrics.
+- Access is controlled with JWT authentication and role-based authorization; passwords are hashed.
+- PDF resumes are intended to be private and subject to file restrictions.
+- Signing out clears the frontend's in-memory token, **but does not revoke an issued JWT** before expiry.
+- Production use still requires hardening such as rate limiting, token revocation, malware scanning for resumes, privacy/retention controls, managed database TLS, and verified backup restoration.
+- No publicly hosted live demo is claimed here. Localhost links work only when the application is running on your machine.
 
-## Lesson 17
-See `LESSON_17.md` before starting the Flyway-enabled backend with an existing database.
+## Project notes
 
-
-## Lesson 18: GitHub Actions CI
-
-The `.github/workflows/ci.yml` workflow runs backend tests with Docker/Testcontainers and a separate React build on pushes and pull requests. See `LESSON_18.md` for setup and troubleshooting.
-
-
-## Frontend tests (Lesson 19)
-
-Run `cd frontend`, `npm install`, `npm test`, `npm run build`. CI runs frontend tests before the Vite build. See `LESSON_19.md`.
-
-
-## Lesson 21 – Docker CI smoke tests
-
-The GitHub Actions workflow runs backend tests, React tests/build, then builds and starts the Docker Compose stack on an isolated CI runner to check real backend health, Nginx API proxy, React HTML, public jobs and Flyway migration history. See `LESSON_21.md`. The smoke script is intentionally CI-only and deletes only disposable CI volumes; use `docker compose down` (without `-v`) locally to preserve your data.
-
-## Lesson 22 – Publish versioned Docker images
-
-CI now publishes GHCR backend and frontend images **only** for validated `vMAJOR.MINOR.PATCH` tag pushes after all checks pass. See `LESSON_22.md` for setup, package permissions, digest verification and caveats. Nothing is deployed automatically.
-
-
-## Lesson 23 – Deployment planning
-See [LESSON_23.md](LESSON_23.md). Use `compose.prod.yaml` only with verified GHCR digests, a managed MySQL instance and a domain configured for Caddy HTTPS. This is a template; no real server is provisioned.
-
-## Lesson 24: Monitoring
-
-Optional local observability: `docker compose -f compose.yaml -f compose.monitoring.yaml up -d --build`. Set `GRAFANA_ADMIN_PASSWORD` in local `.env` first. Grafana: `http://localhost:3000` (localhost only), Prometheus: `http://localhost:9090` (localhost only). Spring Boot management port 8081 is **internal only**. See `LESSON_24.md`.
-
-
-## Lesson 25 — Alerting & Incident Response
-Use the existing Lesson 24 monitoring Compose overlays. They now include an Alertmanager service on `127.0.0.1:9093`, four Prometheus alerts and a deliberately non-delivering `local-only` receiver. See `LESSON_25.md` and `RUNBOOK_ALERTS.md`. Never expose monitoring ports publicly or run `docker compose down -v` on valued data.
-
-## Lesson 26: request correlation and centralized logging
-See `LESSON_26.md` and `RUNBOOK_LOGGING.md`. The optional monitoring overlay includes Loki and Fluent Bit; only safe generated request summaries enter centralized storage.
-
-## Lesson 27: Integration verification
-Run `mvn -Dtest=PlacementJourneyIntegrationTest test` from `backend/` (requires Docker Desktop), or `powershell -ExecutionPolicy Bypass -File scripts/verify-lesson27.ps1` on Windows to verify backend and frontend. See `LESSON_27.md` and `VERIFICATION_MATRIX.md`. Do not mark unexecuted checks as passed.
-
-
-## Lesson 28 — Real browser tests
-
-Use `cd frontend; npm install; npx playwright install chromium; npm run test:e2e` against the local Docker Compose stack. The full officer/recruiter scenario requires a disposable seeded test database. See `LESSON_28.md`. GitHub Actions now verifies these browser tests before publishing images.
-
-
-## Lesson 29 – Security hardening
-See [LESSON_29.md](LESSON_29.md) for the code review findings, targeted corrections, regression tests, and remaining production-security work.
-
-## Lesson 30 — performance baseline (local-only)
-Use `scripts/run-performance.ps1` on Windows with k6 installed; scenarios are strictly local, read-only GET requests. `JobRepository` now fetches Company for its public listing to reduce potential N+1 queries. See `LESSON_30.md` and `performance/REPORT_TEMPLATE.md`. Performance numbers have **not been measured** yet.
-
-
-## Lesson 31 — Final UI/UX polish
-
-See [LESSON_31.md](LESSON_31.md) for responsive design, keyboard access, accessible feedback, job filters and frontend regression testing.
-
-## Lesson 33 — Project handover and technical documentation
-
-Start with [project-docs/README.md](project-docs/README.md) for architecture, database ER diagram, controller-derived API inventory, setup/demo guide and interview preparation. Documentation does not change the runtime verification status. See [LESSON_33.md](LESSON_33.md).
+Developed as a full-stack placement portal project to practice role-based application design, REST APIs, relational data modeling, testing, and containerized deployment.
