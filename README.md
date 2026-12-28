@@ -7,7 +7,7 @@
 > **Project status:** Developed and tested locally for a portfolio/academic demonstration. This repository is **not a publicly deployed production service** and should be used with synthetic test data only. Local test results should be verified by running the commands below.
 
 [Campus Placement Portal homepage](screenshots/homepage.png)
-[Campus Placement Portal homepage](screenshots/register-login page.png)
+[Campus Placement Portal homepage](screenshots/register-loginpage.png)
 
 ## Overview
 
