@@ -67,8 +67,13 @@ test('officer provisions recruiter, recruiter posts job, student applies, recrui
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Login', exact: true }).click();
   await expect(page.getByText(studentEmail, { exact: true })).toBeVisible();
+  
   await createProfile(page, roll);
-  const applications = page.getByRole('region', { name: 'Job eligibility and applications' });
+  // Sign in again after profile creation so the
+  // student application panel loads with a valid profile.
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await login(page, studentEmail)
+  const applications = page.getByRole('region', {name: 'Job eligibility and applications'});
   const card = applications.locator('article').filter({ hasText: jobTitle });
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: 'Check eligibility' }).click();
